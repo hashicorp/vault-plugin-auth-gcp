@@ -1,7 +1,7 @@
-## v0.24.1
-### September 22, 2026
+## v0.24.2
+### October 22, 2026
 
-* revert pgx (#265)
+* upgrade deps (#267)
 
 ## v0.23.1
 ### March 20, 2026
