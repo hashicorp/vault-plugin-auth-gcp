@@ -84,6 +84,20 @@ func (mr *MockSystemViewMockRecorder) DefaultLeaseTTL() *gomock.Call {
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "DefaultLeaseTTL", reflect.TypeOf((*MockSystemView)(nil).DefaultLeaseTTL))
 }
 
+// DenySlashInTemplatedPaths mocks base method.
+func (m *MockSystemView) DenySlashInTemplatedPaths() bool {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "DenySlashInTemplatedPaths")
+	ret0, _ := ret[0].(bool)
+	return ret0
+}
+
+// DenySlashInTemplatedPaths indicates an expected call of DenySlashInTemplatedPaths.
+func (mr *MockSystemViewMockRecorder) DenySlashInTemplatedPaths() *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "DenySlashInTemplatedPaths", reflect.TypeOf((*MockSystemView)(nil).DenySlashInTemplatedPaths))
+}
+
 // DeregisterRotationJob mocks base method.
 func (m *MockSystemView) DeregisterRotationJob(arg0 context.Context, arg1 *rotation.RotationJobDeregisterRequest) error {
 	m.ctrl.T.Helper()
