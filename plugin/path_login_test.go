@@ -703,6 +703,79 @@ func Test_Renew(t *testing.T) {
 	}
 }
 
+func TestValidateBaseJWTClaims_Audience(t *testing.T) {
+	t.Parallel()
+
+	const roleName = "test-role"
+
+	cases := []struct {
+		name    string
+		aud     jwt.Audience
+		wantErr bool
+	}{
+		{
+			name:    "missing aud is rejected",
+			aud:     nil,
+			wantErr: true,
+		},
+		{
+			name:    "empty aud array is rejected",
+			aud:     jwt.Audience{},
+			wantErr: true,
+		},
+		{
+			name:    "empty string aud is rejected",
+			aud:     jwt.Audience{""},
+			wantErr: true,
+		},
+		{
+			name:    "aud for a different role is rejected",
+			aud:     jwt.Audience{"vault/other-role"},
+			wantErr: true,
+		},
+		{
+			name:    "aud for this role is accepted",
+			aud:     jwt.Audience{"vault/" + roleName},
+			wantErr: false,
+		},
+		{
+			name:    "aud for this role with a URL prefix is accepted",
+			aud:     jwt.Audience{"http://vault/" + roleName},
+			wantErr: false,
+		},
+		{
+			name:    "multiple aud values all matching this role are accepted",
+			aud:     jwt.Audience{"vault/" + roleName, "http://vault/" + roleName},
+			wantErr: false,
+		},
+		{
+			name:    "one non-matching aud among matching values is rejected",
+			aud:     jwt.Audience{"vault/" + roleName, "vault/other-role"},
+			wantErr: true,
+		},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+
+			claims := &jwt.Claims{
+				Subject:  "test-sa@example.iam.gserviceaccount.com",
+				Audience: tc.aud,
+				Expiry:   jwt.NewNumericDate(time.Now().Add(5 * time.Minute)),
+			}
+
+			err := validateBaseJWTClaims(claims, roleName)
+			if tc.wantErr && err == nil {
+				t.Fatalf("expected error for aud %v, got nil", tc.aud)
+			}
+			if !tc.wantErr && err != nil {
+				t.Fatalf("expected no error for aud %v, got: %v", tc.aud, err)
+			}
+		})
+	}
+}
+
 // testIAMCredentialsClient returns a new IAM Service Account Credentials client.
 // This client can be used to sign JWTs using the IAM Service Credentials endpoint.
 func testIAMCredentialsClient(t *testing.T, creds *gcputil.GcpCredentials) *iamcredentials.Service {

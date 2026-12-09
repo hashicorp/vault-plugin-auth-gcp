@@ -318,6 +318,10 @@ func validateBaseJWTClaims(c *jwt.Claims, roleName string) error {
 		return errors.New("expected JWT to have 'sub' claim with service account id or email")
 	}
 
+	if len(c.Audience) == 0 {
+		return fmt.Errorf("expected JWT to have 'aud' claim ending in %q", fmt.Sprintf(expectedJwtAudTemplate, roleName))
+	}
+
 	expectedAudSuffix := fmt.Sprintf(expectedJwtAudTemplate, roleName)
 	for _, aud := range c.Audience {
 		if !strings.HasSuffix(aud, expectedAudSuffix) {
